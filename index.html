@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>איש תלוי – גוף האדם</title>
+<style>
+:root{
+  --bg1:#ffe9a8;
+  --bg2:#b8f0ff;
+  --card:#ffffff;
+  --ink:#2b2d5b;
+  --ok:#2fbf71;
+  --bad:#ff5a6e;
+  --key:#ffd23f;
+  --acc:#7b5cff;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg1:#3b2a6b;
+    --bg2:#12466b;
+    --card:#2a2850;
+    --ink:#fff4d6;
+    --key:#e0a800;
+  }
+}
+:root[data-theme="dark"]{
+  --bg1:#3b2a6b;
+  --bg2:#12466b;
+  --card:#2a2850;
+  --ink:#fff4d6;
+  --key:#e0a800;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;
+  color:var(--ink);
+  background:linear-gradient(135deg,var(--bg1),var(--bg2)) fixed;
+  padding:12px;
+}
+.wrap{max-width:1060px;margin:auto}
+h1{text-align:center;margin:6px 0;font-size:clamp(24px,4.5vw,38px)}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.pill{
+  background:var(--card);
+  color:var(--ink);
+  border-radius:20px;
+  padding:6px 14px;
+  font-weight:700;
+  box-shadow:0 3px 0 rgba(0,0,0,.12);
+}
+button.pill{border:0;cursor:pointer;font:inherit;font-weight:700}
+.main{display:grid;grid-template-columns:1.15fr 0.85fr;gap:14px;align-items:start}
+@media(max-width:820px){.main{grid-template-columns:1fr}}
+.card{
+  background:var(--card);
+  border-radius:22px;
+  padding:14px;
+  box-shadow:0 5px 0 rgba(0,0,0,.12);
+}
+.scene-wrap{
+  width:100%;
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:inset 0 0 0 2px rgba(90,55,25,.25), 0 4px 12px rgba(0,0,0,.15);
+  background:#5ba4e5;
+}
+svg#scene{
+  width:100%;
+  height:auto;
+  display:block;
+}
+
+/* Progressive building transitions */
+.part{
+  opacity:0;
+  transform:scale(.75);
+  transform-box:fill-box;
+  transform-origin:center;
+  transition:opacity .35s ease, transform .35s cubic-bezier(.22,1.2,.36,1);
+}
+.part.on{
+  opacity:1;
+  transform:none;
+}
+#p0{transform-origin:15% 100%;transform:scaleY(0)}
+#p1{transform-origin:0% 50%;transform:scaleX(0)}
+#p2{transform-origin:50% 0%;transform:scaleY(0)}
+#p0.on,#p1.on,#p2.on{transform:none}
+
+/* Rope & Noose visibility on victory */
+#noose-loop, #noose-drop{transition:opacity .45s ease}
+.win #noose-loop, .win #noose-drop{opacity:0}
+
+/* Defeat hanging sway & head droop */
+#hang-rig{transform-origin:278px 34px}
+#hang-rig.swing{animation:sway 1.45s ease-in-out infinite alternate}
+@keyframes sway{
+  from{transform:rotate(-7deg)}
+  to{transform:rotate(7deg)}
+}
+#head-group{
+  transform-origin:278px 118px;
+  transition:transform .5s ease;
+}
+.dead #head-group{
+  transform:rotate(14deg) translate(3px, 4px);
+}
+.dead #face-smile{opacity:0}
+.dead #face-grim{opacity:1}
+#face-grim{opacity:0;transition:opacity .3s}
+#face-smile{transition:opacity .3s}
+
+/* Cowboy travel down the right stairs */
+#cowboy-mover{
+  will-change:transform;
+}
+
+/* Word & Keyboard UI */
+.cat{text-align:center;font-size:20px;font-weight:700}
+#emo{font-size:46px;text-align:center}
+#word{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0;min-height:56px}
+.slot{
+  width:34px;
+  height:44px;
+  border-bottom:5px solid var(--acc);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:28px;
+  font-weight:800;
+}
+.slot.miss{color:var(--bad)}
+.dash{width:20px;border:0;font-size:32px;color:var(--acc)}
+.wrongs{text-align:center;min-height:38px;font-size:18px}
+.wrongs b{
+  display:inline-block;
+  margin:2px;
+  padding:2px 10px;
+  border-radius:12px;
+  background:var(--bad);
+  color:#fff;
+}
+#kb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+#kb button,.btn{
+  font:inherit;
+  font-size:21px;
+  font-weight:800;
+  border:0;
+  border-radius:12px;
+  background:var(--key);
+  color:#2b2d5b;
+  width:42px;
+  height:44px;
+  cursor:pointer;
+  box-shadow:0 3px 0 rgba(0,0,0,.2);
+  transition:transform .1s;
+}
+#kb button.ok{background:var(--ok);color:#fff}
+#kb button.no{background:var(--bad);color:#fff}
+#kb button:disabled{cursor:default;box-shadow:none;transform:translateY(3px)}
+.btn{
+  width:auto;
+  padding:0 22px;
+  background:var(--acc);
+  color:#fff;
+  font-size:18px;
+  margin:12px auto 0;
+  display:block;
+}
+#msg{
+  text-align:center;
+  font-size:20px;
+  font-weight:800;
+  min-height:32px;
+  margin-top:10px;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🤠 איש תלוי – גוף האדם 🫀</h1>
+  <div class="bar">
+    <span class="pill">✅ ניצחונות: <span id="w">0</span></span>
+    <span class="pill">💀 הפסדים: <span id="l">0</span></span>
+    <span class="pill">❤️ טעויות: <span id="m">0</span>/9</span>
+    <button class="pill" id="snd">🔊 קול</button>
+  </div>
+
+  <div class="main">
+    <!-- Western Gallows & Cowboy Scene Card -->
+    <div class="card">
+      <div class="scene-wrap">
+        <svg id="scene" viewBox="0 0 600 400" aria-label="איור הגרדום בעיר המערב הפרוע">
+          <defs>
+            <!-- Sky & Desert Gradients -->
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2e74c8"/>
+              <stop offset="55%" stop-color="#69b0eb"/>
+              <stop offset="100%" stop-color="#cbe7fa"/>
+            </linearGradient>
+            <linearGradient id="sandGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e5b97d"/>
+              <stop offset="40%" stop-color="#d49c58"/>
+              <stop offset="100%" stop-color="#b47838"/>
+            </linearGradient>
+            <linearGradient id="mesaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d87f4a"/>
+              <stop offset="100%" stop-color="#a8552c"/>
+            </linearGradient>
+            <!-- Wood & Leather Gradients -->
+            <linearGradient id="woodV" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#5d3618"/>
+              <stop offset="45%" stop-color="#8b5529"/>
+              <stop offset="100%" stop-color="#4c2b12"/>
+            </linearGradient>
+            <linearGradient id="woodH" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#9e6432"/>
+              <stop offset="60%" stop-color="#75461f"/>
+              <stop offset="100%" stop-color="#4e2d12"/>
+            </linearGradient>
+            <linearGradient id="deckGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#b47942"/>
+              <stop offset="100%" stop-color="#7c4c22"/>
+            </linearGradient>
+            <linearGradient id="shirtGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#dfd2be"/>
+              <stop offset="50%" stop-color="#f5ede0"/>
+              <stop offset="100%" stop-color="#cbbba2"/>
+            </linearGradient>
+            <linearGradient id="vestGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4c3322"/>
+              <stop offset="50%" stop-color="#362215"/>
+              <stop offset="100%" stop-color="#22140c"/>
+            </linearGradient>
+            <linearGradient id="pantsGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#5a3b24"/>
+              <stop offset="50%" stop-color="#734d31"/>
+              <stop offset="100%" stop-color="#472d1b"/>
+            </linearGradient>
+            <linearGradient id="hatGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#6b4426"/>
+              <stop offset="50%" stop-color="#4a2d17"/>
+              <stop offset="100%" stop-color="#2d1a0c"/>
+            </linearGradient>
+            <radialGradient id="skinGrad" cx="40%" cy="35%" r="70%">
+              <stop offset="0%" stop-color="#f2be96"/>
+              <stop offset="100%" stop-color="#c98759"/>
+            </radialGradient>
+            <linearGradient id="ropeGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#a87c38"/>
+              <stop offset="50%" stop-color="#dfc07a"/>
+              <stop offset="100%" stop-color="#8c6224"/>
+            </linearGradient>
+          </defs>
+
+          <!-- ==================== WESTERN TOWN BACKDROP ==================== -->
+          <!-- Sky -->
+          <rect x="0" y="0" width="600" height="315" fill="url(#skyGrad)"/>
+          <!-- Fluffy Clouds -->
+          <g fill="#ffffff" opacity="0.88">
+            <ellipse cx="75" cy="65" rx="45" ry="16"/>
+            <ellipse cx="105" cy="58" rx="35" ry="18"/>
+            <ellipse cx="135" cy="68" rx="38" ry="14"/>
+            <ellipse cx="445" cy="52" rx="52" ry="18"/>
+            <ellipse cx="485" cy="44" rx="40" ry="20"/>
+            <ellipse cx="520" cy="56" rx="42" ry="15"/>
+            <ellipse cx="330" cy="95" rx="34" ry="11" opacity="0.7"/>
+          </g>
+
+          <!-- Distant Mesas & Buttes -->
+          <path d="M180 305 L205 268 L255 268 L272 282 L310 282 L332 256 L385 256 L408 280 L435 280 L455 305 Z" fill="url(#mesaGrad)" opacity="0.75"/>
+          <path d="M355 305 L378 262 L412 262 L435 305 Z" fill="#b86032" opacity="0.85"/>
+
+          <!-- Windmill in background -->
+          <g stroke="#6c4d34" stroke-width="1.6" fill="none" opacity="0.85">
+            <line x1="418" y1="228" x2="408" y2="305"/>
+            <line x1="418" y1="228" x2="428" y2="305"/>
+            <line x1="414" y1="252" x2="422" y2="252"/>
+            <line x1="412" y1="274" x2="424" y2="274"/>
+            <line x1="410" y1="294" x2="426" y2="294"/>
+            <circle cx="418" cy="226" r="14" stroke="#5a3e28" stroke-width="1.4"/>
+            <line x1="418" y1="212" x2="418" y2="240"/>
+            <line x1="404" y1="226" x2="432" y2="226"/>
+            <line x1="408" y1="216" x2="428" y2="236"/>
+            <line x1="428" y1="216" x2="408" y2="236"/>
+          </g>
+
+          <!-- Desert Ground -->
+          <rect x="0" y="302" width="600" height="98" fill="url(#sandGrad)"/>
+          <ellipse cx="300" cy="365" rx="280" ry="18" fill="#9c6128" opacity="0.35"/>
+
+          <!-- Left Town Buildings -->
+          <g>
+            <!-- Distant Left Building -->
+            <rect x="75" y="215" width="115" height="92" fill="#8f5d34" stroke="#4c2c13" stroke-width="1.5"/>
+            <rect x="72" y="202" width="121" height="14" fill="#704522" stroke="#4c2c13" stroke-width="1.5"/>
+            <rect x="75" y="248" width="115" height="6" fill="#5b3619"/>
+            <line x1="88" y1="254" x2="88" y2="307" stroke="#5b3619" stroke-width="3"/>
+            <line x1="120" y1="254" x2="120" y2="307" stroke="#5b3619" stroke-width="3"/>
+            <line x1="152" y1="254" x2="152" y2="307" stroke="#5b3619" stroke-width="3"/>
+            <!-- Foreground Left Two-Story Building -->
+            <polygon points="0,120 62,155 62,320 0,320" fill="#7c4d27" stroke="#3f220d" stroke-width="1.5"/>
+            <polygon points="0,104 68,144 68,156 0,120" fill="#593417" stroke="#3f220d" stroke-width="1.5"/>
+            <polygon points="0,210 64,225 64,233 0,220" fill="#593417"/>
+            <line x1="25" y1="138" x2="25" y2="320" stroke="#4a2910" stroke-width="4"/>
+            <line x1="54" y1="152" x2="54" y2="320" stroke="#4a2910" stroke-width="4"/>
+            <!-- Porch railing -->
+            <line x1="0" y1="194" x2="56" y2="208" stroke="#4a2910" stroke-width="3"/>
+            <line x1="12" y1="197" x2="12" y2="218" stroke="#4a2910" stroke-width="2"/>
+            <line x1="38" y1="203" x2="38" y2="222" stroke="#4a2910" stroke-width="2"/>
+          </g>
+
+          <!-- Right Town Buildings & SALOON -->
+          <g>
+            <!-- Distant porch next to saloon -->
+            <rect x="435" y="255" width="60" height="52" fill="#8b5a32" stroke="#4a2910" stroke-width="1.2"/>
+            <line x1="445" y1="265" x2="445" y2="307" stroke="#5b3619" stroke-width="2.5"/>
+            <line x1="468" y1="265" x2="468" y2="307" stroke="#5b3619" stroke-width="2.5"/>
+            <!-- Main SALOON Building on Right -->
+            <polygon points="485,198 600,168 600,322 485,315" fill="#9a6438" stroke="#44250e" stroke-width="1.5"/>
+            <!-- Saloon False Front Facade -->
+            <polygon points="482,188 600,152 600,188 482,216" fill="#b47946" stroke="#44250e" stroke-width="1.5"/>
+            <polygon points="518,162 600,136 600,154 518,178" fill="#8c572b" stroke="#44250e" stroke-width="1.5"/>
+            <!-- SALOON Sign Text -->
+            <text x="546" y="191" fill="#3f210b" font-family="Georgia, serif" font-weight="900" font-size="19" letter-spacing="1.5" transform="rotate(-14 546 191)" text-anchor="middle">SALOON</text>
+            <!-- Saloon Porch Roof & Posts -->
+            <polygon points="478,236 600,214 600,224 478,244" fill="#6b401d" stroke="#3c200a" stroke-width="1.2"/>
+            <line x1="492" y1="242" x2="492" y2="316" stroke="#573316" stroke-width="4"/>
+            <line x1="538" y1="234" x2="538" y2="319" stroke="#573316" stroke-width="4"/>
+            <line x1="585" y1="226" x2="585" y2="322" stroke="#573316" stroke-width="4"/>
+            <!-- Saloon Doors & Window -->
+            <rect x="510" y="262" width="22" height="52" fill="#4f2d14" stroke="#2f1909" stroke-width="1.2"/>
+            <rect x="552" y="256" width="24" height="32" fill="#3b4d5e" stroke="#2f1909" stroke-width="1.5"/>
+            <line x1="564" y1="256" x2="564" y2="288" stroke="#2f1909" stroke-width="1.2"/>
+            <line x1="552" y1="272" x2="576" y2="272" stroke="#2f1909" stroke-width="1.2"/>
+          </g>
+
+          <!-- ==================== STAGE 1 (p0): PLATFORM, STAIRS & VERTICAL POST ==================== -->
+          <g class="part" id="p0">
+            <!-- Support Legs under Platform -->
+            <rect x="42" y="346" width="14" height="54" fill="#4f2d13"/>
+            <rect x="172" y="346" width="14" height="54" fill="#4f2d13"/>
+            <rect x="388" y="346" width="14" height="54" fill="#4f2d13"/>
+            <rect x="424" y="346" width="12" height="54" fill="#3d220e"/>
+            <!-- Diagonal Under-Braces -->
+            <polygon points="56,385 110,346 125,346 56,396" fill="#683d1c"/>
+            <polygon points="172,385 128,346 114,346 172,396" fill="#683d1c"/>
+            <polygon points="388,385 335,346 320,346 388,396" fill="#683d1c"/>
+
+            <!-- Platform Deck -->
+            <polygon points="36,336 426,336 446,346 22,346" fill="url(#deckGrad)" stroke="#3d210c" stroke-width="1.5"/>
+            <rect x="22" y="346" width="424" height="10" fill="#683d1c" stroke="#3d210c" stroke-width="1.5"/>
+            <!-- Deck Plank Lines -->
+            <g stroke="#4e2c12" stroke-width="1.2" opacity="0.7">
+              <line x1="85" y1="336" x2="78" y2="346"/>
+              <line x1="145" y1="336" x2="140" y2="346"/>
+              <line x1="205" y1="336" x2="203" y2="346"/>
+              <line x1="265" y1="336" x2="265" y2="346"/>
+              <line x1="325" y1="336" x2="328" y2="346"/>
+              <line x1="385" y1="336" x2="392" y2="346"/>
+            </g>
+
+            <!-- Wooden Stairs on the Right Side of Platform -->
+            <g id="gallows-stairs">
+              <!-- Stair Stringers -->
+              <polygon points="426,344 442,344 484,400 464,400" fill="#593316" stroke="#331b09" stroke-width="1.4"/>
+              <polygon points="518,344 532,344 584,400 566,400" fill="#4c2b12" stroke="#331b09" stroke-width="1.4"/>
+              <!-- Step 1 (Top) -->
+              <polygon points="434,348 525,348 534,356 440,356" fill="#a86e39" stroke="#3d210c" stroke-width="1.2"/>
+              <rect x="440" y="356" width="94" height="7" fill="#6b3e1c" stroke="#3d210c" stroke-width="1.2"/>
+              <!-- Step 2 -->
+              <polygon points="446,363 540,363 550,371 452,371" fill="#a86e39" stroke="#3d210c" stroke-width="1.2"/>
+              <rect x="452" y="371" width="98" height="7" fill="#6b3e1c" stroke="#3d210c" stroke-width="1.2"/>
+              <!-- Step 3 -->
+              <polygon points="458,378 556,378 566,386 464,386" fill="#a86e39" stroke="#3d210c" stroke-width="1.2"/>
+              <rect x="464" y="386" width="102" height="7" fill="#6b3e1c" stroke="#3d210c" stroke-width="1.2"/>
+              <!-- Step 4 (Bottom) -->
+              <polygon points="470,393 572,393 580,400 476,400" fill="#a86e39" stroke="#3d210c" stroke-width="1.2"/>
+            </g>
+
+            <!-- Vertical Gallows Post -->
+            <rect x="88" y="14" width="24" height="324" rx="2" fill="url(#woodV)" stroke="#381e0a" stroke-width="1.6"/>
+            <!-- Wood grain & bolts on vertical post -->
+            <path d="M95 35 V320 M103 60 V290 M99 140 V240" stroke="#3d200b" stroke-width="1.2" opacity="0.55"/>
+            <circle cx="100" cy="48" r="2.5" fill="#2b1708"/>
+            <circle cx="100" cy="180" r="2.5" fill="#2b1708"/>
+            <circle cx="100" cy="312" r="2.5" fill="#2b1708"/>
+          </g>
+
+          <!-- ==================== STAGE 2 (p1): HORIZONTAL TOP BEAM & BRACE ==================== -->
+          <g class="part" id="p1">
+            <!-- Diagonal Support Brace -->
+            <polygon points="112,86 168,34 186,34 112,104" fill="#7a4921" stroke="#381e0a" stroke-width="1.6"/>
+            <line x1="115" y1="93" x2="175" y2="36" stroke="#47270e" stroke-width="1.2" opacity="0.6"/>
+            <!-- Horizontal Top Beam -->
+            <rect x="86" y="14" width="292" height="20" rx="2" fill="url(#woodH)" stroke="#381e0a" stroke-width="1.6"/>
+            <line x1="115" y1="21" x2="365" y2="21" stroke="#47270e" stroke-width="1.2" opacity="0.5"/>
+            <line x1="130" y1="28" x2="350" y2="28" stroke="#47270e" stroke-width="1.2" opacity="0.5"/>
+            <!-- Iron Bolts -->
+            <circle cx="96" cy="20" r="2.2" fill="#261407"/>
+            <circle cx="104" cy="20" r="2.2" fill="#261407"/>
+            <circle cx="96" cy="28" r="2.2" fill="#261407"/>
+            <circle cx="104" cy="28" r="2.2" fill="#261407"/>
+          </g>
+
+          <!-- ==================== STAGE 3 (p2): COILED ROPE & NOOSE ==================== -->
+          <g class="part" id="p2">
+            <!-- Coils wrapped around top beam -->
+            <g fill="url(#ropeGrad)" stroke="#4c3310" stroke-width="1.3">
+              <rect x="267" y="11" width="5.5" height="26" rx="2.5"/>
+              <rect x="272.5" y="11" width="5.5" height="26" rx="2.5"/>
+              <rect x="278" y="11" width="5.5" height="26" rx="2.5"/>
+              <rect x="283.5" y="11" width="5.5" height="26" rx="2.5"/>
+            </g>
+            <!-- Hanging Rope & Knot -->
+            <g id="noose-drop">
+              <rect x="275" y="36" width="6" height="32" fill="url(#ropeGrad)" stroke="#4c3310" stroke-width="1.2"/>
+              <!-- Hangman's Knot Coils -->
+              <g fill="url(#ropeGrad)" stroke="#4c3310" stroke-width="1.2">
+                <rect x="272" y="62" width="12" height="4.5" rx="2"/>
+                <rect x="272" y="66.5" width="12" height="4.5" rx="2"/>
+                <rect x="272" y="71" width="12" height="4.5" rx="2"/>
+                <rect x="272" y="75.5" width="12" height="4.5" rx="2"/>
+                <rect x="272" y="80" width="12" height="4.5" rx="2"/>
+              </g>
+              <!-- Loose rope end -->
+              <path d="M284 62 Q289 58 291 53" stroke="#b6883e" stroke-width="4" stroke-linecap="round" fill="none"/>
+            </g>
+          </g>
+
+          <!-- ==================== COWBOY RIG (STAGES 4–9) ==================== -->
+          <g id="hang-rig">
+            <g id="cowboy-mover">
+              <g id="cowboy-body">
+
+                <!-- LOWER BODY (LEGS & BOOTS) -->
+                <g id="lower-body">
+                  <!-- STAGE 8 (p7): LEFT LEG (viewer's left) -->
+                  <g class="part" id="p7">
+                    <g id="leg-l">
+                      <!-- Thigh -->
+                      <path d="M254 214 L236 270 L262 273 L276 218 Z" fill="url(#pantsGrad)" stroke="#2b190d" stroke-width="1.5" stroke-linejoin="round"/>
+                      <!-- Wrinkles -->
+                      <path d="M248 242 Q256 245 264 241" stroke="#362011" stroke-width="1.3" fill="none"/>
+                      <!-- Calf & Cowboy Boot -->
+                      <g id="shin-l">
+                        <path d="M236 268 L224 316 L252 320 L262 271 Z" fill="url(#pantsGrad)" stroke="#2b190d" stroke-width="1.5" stroke-linejoin="round"/>
+                        <!-- Boot -->
+                        <path d="M225 314 L211 334 Q207 341 218 343 L244 343 Q251 342 251 335 L250 316 Z" fill="#463123" stroke="#23160e" stroke-width="1.5"/>
+                        <path d="M210 341 Q228 345 249 341" stroke="#b89878" stroke-width="1.8" fill="none"/>
+                        <path d="M225 322 Q235 326 244 321" stroke="#6b4e39" stroke-width="1.3" fill="none"/>
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- STAGE 9 (p8): RIGHT LEG (viewer's right) -->
+                  <g class="part" id="p8">
+                    <g id="leg-r">
+                      <!-- Thigh -->
+                      <path d="M302 214 L320 270 L294 273 L280 218 Z" fill="url(#pantsGrad)" stroke="#2b190d" stroke-width="1.5" stroke-linejoin="round"/>
+                      <path d="M292 241 Q300 245 308 242" stroke="#362011" stroke-width="1.3" fill="none"/>
+                      <!-- Calf & Cowboy Boot -->
+                      <g id="shin-r">
+                        <path d="M320 268 L332 316 L304 320 L294 271 Z" fill="url(#pantsGrad)" stroke="#2b190d" stroke-width="1.5" stroke-linejoin="round"/>
+                        <!-- Boot -->
+                        <path d="M331 314 L345 334 Q349 341 338 343 L312 343 Q305 342 305 335 L306 316 Z" fill="#463123" stroke="#23160e" stroke-width="1.5"/>
+                        <path d="M346 341 Q328 345 307 341" stroke="#b89878" stroke-width="1.8" fill="none"/>
+                        <path d="M331 322 Q321 326 312 321" stroke="#6b4e39" stroke-width="1.3" fill="none"/>
+                      </g>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- UPPER BODY (TORSO, ARMS, HEAD) -->
+                <g id="upper-body">
+                  <!-- STAGE 5 (p4): TORSO (SHIRT, VEST, GUN BELT & HOLSTER) -->
+                  <g class="part" id="p4">
+                    <!-- Cream Western Shirt -->
+                    <path d="M248 122 L308 122 L304 205 L252 205 Z" fill="url(#shirtGrad)" stroke="#4a3928" stroke-width="1.5"/>
+                    <!-- Shirt placket & buttons -->
+                    <line x1="278" y1="138" x2="278" y2="202" stroke="#9e8c74" stroke-width="1.3"/>
+                    <circle cx="278" cy="154" r="1.8" fill="#6b5842"/>
+                    <circle cx="278" cy="170" r="1.8" fill="#6b5842"/>
+                    <circle cx="278" cy="186" r="1.8" fill="#6b5842"/>
+                    <!-- Shirt Pocket -->
+                    <path d="M286 150 H300 V164 L293 168 L286 164 Z" fill="none" stroke="#9e8c74" stroke-width="1.2"/>
+
+                    <!-- Dark Brown Leather Vest -->
+                    <path d="M247 120 L264 120 L271 196 L245 194 Z" fill="url(#vestGrad)" stroke="#1a0f08" stroke-width="1.5" stroke-linejoin="round"/>
+                    <path d="M309 120 L292 120 L285 196 L311 194 Z" fill="url(#vestGrad)" stroke="#1a0f08" stroke-width="1.5" stroke-linejoin="round"/>
+                    <!-- Vest Stitching -->
+                    <line x1="262" y1="125" x2="268" y2="192" stroke="#6e4b32" stroke-width="1" stroke-dasharray="3 2"/>
+                    <line x1="294" y1="125" x2="288" y2="192" stroke="#6e4b32" stroke-width="1" stroke-dasharray="3 2"/>
+
+                    <!-- Pelvis / Jeans Top -->
+                    <path d="M251 200 L305 200 L303 222 L278 225 L253 222 Z" fill="url(#pantsGrad)" stroke="#2b190d" stroke-width="1.5"/>
+
+                    <!-- Gun Belt & Brass Buckle -->
+                    <path d="M248 201 Q278 207 308 201 L307 211 Q278 217 249 211 Z" fill="#593318" stroke="#261307" stroke-width="1.4"/>
+                    <!-- Brass Buckle -->
+                    <rect x="271" y="201" width="14" height="11" rx="2" fill="none" stroke="#d9a648" stroke-width="2.6"/>
+                    <!-- Gun Holster & Revolver on Left Hip -->
+                    <g>
+                      <!-- Revolver Grip -->
+                      <path d="M242 197 Q236 196 237 204 L245 208 L248 201 Z" fill="#2c2420" stroke="#14100e" stroke-width="1.2"/>
+                      <!-- Leather Holster -->
+                      <path d="M241 204 L252 206 L248 242 L239 240 Z" fill="#7a441e" stroke="#2e1708" stroke-width="1.4"/>
+                      <line x1="244" y1="208" x2="242" y2="238" stroke="#a66434" stroke-width="1"/>
+                    </g>
+                  </g>
+
+                  <!-- STAGE 6 (p5): LEFT ARM (viewer's left) -->
+                  <g class="part" id="p5">
+                    <g id="arm-l">
+                      <!-- Rolled Shirt Sleeve (Upper Arm) -->
+                      <path d="M249 124 Q233 130 227 166 L241 169 Q246 144 252 135 Z" fill="url(#shirtGrad)" stroke="#4a3928" stroke-width="1.4"/>
+                      <!-- Rolled Cuff -->
+                      <ellipse cx="234" cy="167" rx="8.5" ry="4" transform="rotate(12 234 167)" fill="#cbbba2" stroke="#4a3928" stroke-width="1.3"/>
+                      <!-- Forearm & Hand -->
+                      <g id="forearm-l">
+                        <path d="M228 168 L221 204 L232 206 L239 170 Z" fill="url(#skinGrad)" stroke="#5c361c" stroke-width="1.3"/>
+                        <!-- Hand -->
+                        <path d="M221 203 Q215 212 219 220 Q223 222 225 216 L229 221 Q233 220 232 212 L232 204 Z" fill="url(#skinGrad)" stroke="#5c361c" stroke-width="1.3"/>
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- STAGE 7 (p6): RIGHT ARM (viewer's right) -->
+                  <g class="part" id="p6">
+                    <g id="arm-r">
+                      <!-- Rolled Shirt Sleeve (Upper Arm) -->
+                      <path d="M307 124 Q323 130 329 166 L315 169 Q310 144 304 135 Z" fill="url(#shirtGrad)" stroke="#4a3928" stroke-width="1.4"/>
+                      <!-- Rolled Cuff -->
+                      <ellipse cx="322" cy="167" rx="8.5" ry="4" transform="rotate(-12 322 167)" fill="#cbbba2" stroke="#4a3928" stroke-width="1.3"/>
+                      <!-- Forearm & Hand -->
+                      <g id="forearm-r">
+                        <path d="M328 168 L335 204 L324 206 L317 170 Z" fill="url(#skinGrad)" stroke="#5c361c" stroke-width="1.3"/>
+                        <!-- Hand -->
+                        <path d="M335 203 Q341 212 337 220 Q333 222 331 216 L327 221 Q323 220 324 212 L324 204 Z" fill="url(#skinGrad)" stroke="#5c361c" stroke-width="1.3"/>
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- STAGE 4 (p3): COWBOY HEAD, HAT, BEARD, RED BANDANA & NOOSE LOOP -->
+                  <g class="part" id="p3">
+                    <!-- Neck -->
+                    <rect x="270" y="106" width="16" height="18" rx="5" fill="#c98759" stroke="#5c361c" stroke-width="1.2"/>
+
+                    <!-- Red Bandana Scarf -->
+                    <g>
+                      <!-- Back knot -->
+                      <path d="M262 117 L253 113 L256 122 Z" fill="#9e221b" stroke="#4a0e0b" stroke-width="1.1"/>
+                      <!-- Front triangular neckerchief -->
+                      <path d="M261 115 Q278 123 295 115 L292 132 L278 143 L264 132 Z" fill="#b82921" stroke="#4a0e0b" stroke-width="1.4" stroke-linejoin="round"/>
+                      <path d="M266 122 Q278 128 290 122" stroke="#7d1711" stroke-width="1.3" fill="none"/>
+                    </g>
+
+                    <!-- Noose Loop around neck (hidden on victory) -->
+                    <g id="noose-loop">
+                      <path d="M265 113 Q278 122 291 113" stroke="url(#ropeGrad)" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+                      <path d="M265 113 Q278 122 291 113" stroke="#4c3310" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>
+                      <line x1="278" y1="84" x2="270" y2="112" stroke="url(#ropeGrad)" stroke-width="4.5"/>
+                    </g>
+
+                    <!-- Head & Cowboy Hat Group -->
+                    <g id="head-group">
+                      <!-- Face -->
+                      <ellipse cx="278" cy="98" rx="16" ry="19" fill="url(#skinGrad)" stroke="#5c361c" stroke-width="1.4"/>
+                      <!-- Ear -->
+                      <circle cx="262" cy="98" r="3.5" fill="#d99b6c" stroke="#5c361c" stroke-width="1.1"/>
+                      <circle cx="294" cy="98" r="3.5" fill="#d99b6c" stroke="#5c361c" stroke-width="1.1"/>
+
+                      <!-- Eyes -->
+                      <g fill="#24160d">
+                        <circle cx="272" cy="95" r="2"/>
+                        <circle cx="284" cy="95" r="2"/>
+                      </g>
+                      <!-- Nose -->
+                      <path d="M278 95 L276 102 L279 103" stroke="#7a4826" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+                      <!-- Full Dark Beard & Mustache -->
+                      <path d="M263 97 Q263 117 278 119 Q293 117 293 97 Q289 105 285 104 Q278 102 271 104 Q267 105 263 97 Z" fill="#2b1b10" stroke="#170d07" stroke-width="1.2"/>
+
+                      <!-- Expressions -->
+                      <!-- Normal / Victory Smile -->
+                      <path id="face-smile" d="M273 107 Q278 112 283 107 Z" fill="#ffffff"/>
+                      <!-- Defeat Grimace -->
+                      <path id="face-grim" d="M274 110 Q278 106 282 110" stroke="#a86448" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+
+                      <!-- Stetson Cowboy Hat -->
+                      <g transform="rotate(8 278 82)">
+                        <!-- Back Brim -->
+                        <ellipse cx="278" cy="83" rx="34" ry="10" fill="#3b2210" stroke="#1f1107" stroke-width="1.4"/>
+                        <!-- Crown -->
+                        <path d="M258 82 L262 61 Q269 57 278 62 Q287 57 294 61 L298 82 Z" fill="url(#hatGrad)" stroke="#1f1107" stroke-width="1.5" stroke-linejoin="round"/>
+                        <!-- Crown Crease -->
+                        <path d="M268 62 Q278 67 288 62" stroke="#241307" stroke-width="1.5" fill="none"/>
+                        <!-- Leather Hatband -->
+                        <path d="M259 78 Q278 82 297 78 L298 82 Q278 86 258 82 Z" fill="#241307"/>
+                        <!-- Front Curved Brim -->
+                        <path d="M244 81 Q278 93 312 81 Q304 95 278 94 Q252 95 244 81 Z" fill="url(#hatGrad)" stroke="#1f1107" stroke-width="1.4"/>
+                      </g>
+                    </g>
+                  </g>
+                </g>
+
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div id="msg"></div>
+    </div>
+
+    <!-- Game Controls & Word Card -->
+    <div class="card">
+      <div id="emo"></div>
+      <div class="cat" id="cat"></div>
+      <div id="word"></div>
+      <div class="wrongs" id="wr"></div>
+      <div id="kb"></div>
+      <button class="btn" id="next">🔄 מושג חדש</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// קטגוריה | איור | מושג (מקף = שתי מילים)
+var RAW=`מערכת העיכול|🍽️|ושט
+מערכת העיכול|🍽️|קיבה
+מערכת העיכול|🍽️|לבלב
+מערכת העיכול|🍽️|כבד
+מערכת העיכול|🍽️|מעי-דק
+מערכת העיכול|🍽️|מעי-גס
+מערכת העיכול|🍽️|עמילאז
+מערכת העיכול|🍽️|פפסין
+מערכת העיכול|🍽️|מרה
+מערכת העיכול|🍽️|תריסריון
+מערכת העיכול|🍽️|ספיגה
+מערכת הדם|🫀|עורק
+מערכת הדם|🫀|ורידים
+מערכת הדם|🫀|נימים
+מערכת הדם|🫀|פרוזדור
+מערכת הדם|🫀|חדר-לב
+מערכת הדם|🫀|המוגלובין
+מערכת הדם|🩸|טסיות-דם
+מערכת הדם|🩸|תאי-דם-לבנים
+מערכת הדם|🩸|פלזמה
+מערכת הדם|🫀|מסתם
+מערכת הדם|🫀|קוצב-לב
+מערכת הנשימה|🫁|קנה-נשימה
+מערכת הנשימה|🫁|סמפונות
+מערכת הנשימה|🫁|נאדיות
+מערכת הנשימה|🫁|סרעפת
+מערכת הנשימה|🫁|לוע
+מערכת הפרשה|🚰|כליה
+מערכת הפרשה|🚰|נפרון
+מערכת הפרשה|🚰|שופכן
+מערכת הפרשה|🚰|שלפוחית-השתן
+מערכת הפרשה|🚰|גלומרולוס
+מערכת העצבים|🧠|נוירון
+מערכת העצבים|🧠|סינפסה
+מערכת העצבים|🧠|דנדריט
+מערכת העצבים|🧠|אקסון
+מערכת העצבים|🧠|מוחון
+מערכת העצבים|🧠|חוט-השדרה
+מערכת העצבים|🧠|רפלקס
+מערכת העצבים|🧠|מוליך-עצבי
+מערכת ההורמונים|⚗️|אינסולין
+מערכת ההורמונים|⚗️|גלוקגון
+מערכת ההורמונים|⚗️|אדרנלין
+מערכת ההורמונים|⚗️|בלוטת-התריס
+מערכת ההורמונים|⚗️|יותרת-המוח
+מערכת ההורמונים|⚗️|אסטרוגן
+מערכת ההורמונים|⚗️|טסטוסטרון
+מערכת החיסון|🛡️|נוגדן
+מערכת החיסון|🛡️|אנטיגן
+מערכת החיסון|🛡️|לימפוציט
+מערכת החיסון|🛡️|מקרופאג
+מערכת החיסון|🛡️|חיסון
+מערכת הרבייה|👶|ביצית
+מערכת הרבייה|👶|זרע
+מערכת הרבייה|👶|שחלה
+מערכת הרבייה|👶|רחם
+מערכת הרבייה|👶|שליה
+מערכת הרבייה|👶|הפריה
+מערכת הרבייה|👶|אשך
+מערכת הרבייה|👶|זיגוטה
+שלד ושרירים|🦴|שריר-חלק
+שלד ושרירים|💪|שריר-לב
+שלד ושרירים|🦴|גיד
+שלד ושרירים|🦴|רצועה
+שלד ושרירים|🦴|מפרק
+הומאוסטזיס|🌡️|הומאוסטזיס
+הומאוסטזיס|🌡️|משוב-שלילי
+הומאוסטזיס|🌡️|ויסות`;
+
+var WORDS=RAW.split("\n").map(function(l){var a=l.split("|");return{cat:a[0],emo:a[1],w:a[2]}});
+var LET="אבגדהוזחטיכלמנסעפצקרשת".split("");
+var FIN={"ך":"כ","ם":"מ","ן":"נ","ף":"פ","ץ":"צ"};
+var norm=function(c){return FIN[c]||c};
+var deck=[],cur,good,bad,over,won=false,rev=0,wins=0,losses=0,tms=[],raf=0,walkRaf=0,mg=null,muted=false,AC=null,NB=null;
+var $=function(i){return document.getElementById(i)};
+var SV=$("scene");
+
+function shuffle(a){
+  for(var i=a.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1));
+    var t=a[i];a[i]=a[j];a[j]=t;
+  }
+  return a;
+}
+
+/* ---------- צלילים ומוזיקה (Web Audio API) ---------- */
+function ac(){
+  if(!AC){
+    try{
+      AC=new(window.AudioContext||window.webkitAudioContext)();
+      var n=AC.sampleRate*0.5,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);
+      for(var i=0;i<n;i++)d[i]=Math.random()*2-1;
+      NB=b;
+    }catch(e){AC=null}
+  }
+  if(AC&&AC.state==="suspended")AC.resume();
+  return AC;
+}
+function tone(f,f2,t,d,type,v,dest){
+  var g=AC.createGain(),o=AC.createOscillator();
+  o.type=type||"sine";
+  o.frequency.setValueAtTime(f,t);
+  if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(v||.2,t+.01);
+  g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(dest||AC.destination);
+  o.start(t);o.stop(t+d+.05);
+}
+function nz(t,d,v,type,fr,dest){
+  var s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+  s.buffer=NB;f.type=type;f.frequency.value=fr;
+  g.gain.setValueAtTime(v,t);
+  g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  s.connect(f);f.connect(g);g.connect(dest||AC.destination);
+  s.start(t);s.stop(t+d+.02);
+}
+function sfx(k,i){
+  if(muted||!ac())return;
+  var t=AC.currentTime;
+  if(k==="bad"){tone(300,90,t,.5,"sawtooth",.22);tone(150,60,t,.5,"square",.1)}
+  else if(k==="good"){tone(660,0,t,.14,"triangle",.25);tone(990,0,t+.1,.25,"triangle",.25)}
+  else if(k==="pop")tone(380+i*60,0,t,.1,"sine",.25);
+  else if(k==="slide")tone(900,250,t,.9,"sine",.14);
+}
+var BEAT=.5,NOTES=[440,523.25,587.33,659.25,783.99],SEQ=[0,2,3,2,4,3,2,0,1,2,3,4,3,2,1,0],ROOT=[110,87.31,130.81,98];
+function music(T0){
+  mg=AC.createGain();
+  mg.gain.value=muted?0:1;
+  mg.connect(AC.destination);
+  for(var k=0;k<32;k++){
+    var t=T0+k*BEAT/2;
+    if(k%2===0)tone(170,45,t,.2,"sine",.8,mg);
+    if(k%4===2)nz(t,.13,.5,"bandpass",1800,mg);
+    if(k%2===1)nz(t,.05,.18,"highpass",7000,mg);
+    if(k%4!==1)tone(ROOT[Math.floor(k/8)%4]*(k%2?2:1),0,t,.22,"triangle",.4,mg);
+    if(k%2===0)tone(NOTES[SEQ[(k/2)%16]],0,t,.22,"square",.07,mg);
+  }
+  var te=T0+16*BEAT;
+  [220,261.6,329.6,440].forEach(function(f){tone(f,0,te,1.4,"triangle",.18,mg)});
+  nz(te,.4,.4,"bandpass",1500,mg);
+  tone(170,45,te,.3,"sine",.9,mg);
+}
+$("snd").onclick=function(){
+  muted=!muted;
+  this.textContent=muted?"🔇 קול":"🔊 קול";
+  if(mg)mg.gain.value=muted?0:1;
+};
+
+/* ---------- ריקוד הקאובוי והירידה במדרגות בצד ימין ---------- */
+function rot(id,a,x,y){
+  $(id).setAttribute("transform","rotate("+a.toFixed(1)+" "+x+" "+y+")");
+}
+
+function applyPose(P){
+  rot("arm-l",P.a1,248,128);
+  rot("forearm-l",P.f1,234,168);
+  rot("arm-r",P.a2,308,128);
+  rot("forearm-r",P.f2,322,168);
+  rot("leg-l",P.h1,264,218);
+  rot("shin-l",P.k1,250,270);
+  rot("leg-r",P.h2,292,218);
+  rot("shin-r",P.k2,306,270);
+  rot("upper-body",P.tw,278,205);
+  rot("head-group",P.hd,278,112);
+  $("cowboy-body").setAttribute("transform","translate(0 "+P.dy.toFixed(1)+")");
+}
+
+// Walk down the stairs on the right side (from x=278 to x=495, y=0 to y=42)
+function walkDownStairs(onArrive){
+  var startTime=performance.now();
+  var dur=1350; // ms
+  function step(now){
+    var u=Math.min(1,(now-startTime)/dur);
+    var ease=u<0.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+    var tx=0, ty=0;
+
+    if(u<0.62){
+      // Walk right across the wooden deck toward the top of the stairs
+      var w=u/0.62;
+      tx=185*w;
+      ty=0;
+    } else {
+      // Descend the stairs on the right side (4 steps down & right)
+      var s=(u-0.62)/0.38;
+      tx=185+42*s;
+      ty=44*s;
+    }
+
+    $("cowboy-mover").setAttribute("transform","translate("+tx.toFixed(1)+" "+ty.toFixed(1)+")");
+
+    // Walking stride animation while moving
+    var stride=Math.sin(u*Math.PI*8);
+    var bob=-Math.abs(Math.cos(u*Math.PI*8))*4;
+    applyPose({
+      a1: 18*stride,
+      f1: -15,
+      a2: -18*stride,
+      f2: 15,
+      h1: -22*stride,
+      k1: Math.max(0, 26*stride),
+      h2: 22*stride,
+      k2: Math.max(0, -26*stride),
+      tw: 3*stride,
+      hd: -3*stride,
+      dy: bob
+    });
+
+    if(u<1){
+      walkRaf=requestAnimationFrame(step);
+    } else {
+      $("cowboy-mover").setAttribute("transform","translate(227 44)");
+      if(onArrive)onArrive();
+    }
+  }
+  walkRaf=requestAnimationFrame(step);
+}
+
+// Energetic Western Dance Pose synced to the 16-beat music
+function dancePose(t){
+  var p=Math.PI*t,s=Math.sin(p),c=Math.cos(p),ab=Math.abs(s),b=Math.floor(t/4),mx=Math.max;
+  var P={a1:0,a2:0,f1:0,f2:0,h1:0,h2:0,k1:0,k2:0,tw:0,hd:0,dy:0};
+
+  if(t>=16){
+    // Finale pose: tipping hat with right hand & kicking left boot (matching the victory image!)
+    var u=Math.min(1,t-16);
+    P.a1=28; P.f1=-18;
+    P.a2=-128; P.f2=-78; // Hand reaching up to brim of cowboy hat
+    P.h1=-22; P.k1=35;   // Bent knee kick
+    P.h2=4; P.k2=0;
+    P.tw=-6; P.hd=6;
+    P.dy=-10*Math.sin(Math.PI*u);
+  }
+  else if(b===0){
+    // Beat 1-4: Hat-tip & Western two-step kick
+    P.a1=35+25*s; P.f1=-20+15*c;
+    P.a2=-122+12*s; P.f2=-75-10*c; // Tipping hat rhythmically
+    P.dy=-7*ab;
+    P.h1=-20*mx(0,s); P.k1=34*mx(0,s);
+    P.h2=14*mx(0,-s); P.k2=-20*mx(0,-s);
+    P.hd=8*s; P.tw=-5*s;
+  }
+  else if(b===1){
+    // Beat 5-8: Lasso spin overhead & lively boot stomp
+    var w=Math.sin(2*p);
+    P.tw=8*s; P.hd=-10*s;
+    P.a1=135+20*w; P.f1=25*w;
+    P.a2=-145+25*Math.cos(2*p); P.f2=-35+25*w; // Lasso twirl
+    P.dy=-6*ab;
+    P.h1=-14*mx(0,s); P.k1=24*mx(0,s);
+    P.h2=14*mx(0,-s); P.k2=-24*mx(0,-s);
+  }
+  else if(b===2){
+    // Beat 9-12: Wide cowboy celebration arms & knee kicks
+    P.a1=95+55*s; P.f1=-15;
+    P.a2=-(95-55*s); P.f2=15;
+    P.tw=-7*s; P.hd=9*s;
+    P.dy=-9*ab;
+    P.h1=-22*mx(0,s); P.k1=32*ab;
+    P.h2=22*mx(0,-s); P.k2=-32*ab;
+  }
+  else{
+    // Beat 13-16: Saloon hoedown bounce & hat tip
+    var q=Math.sin(2*p);
+    P.tw=5*Math.sin(4*p);
+    P.hd=12*q;
+    P.a1=40+20*q; P.f1=-25;
+    P.a2=-125+15*q; P.f2=-75;
+    P.dy=-6*Math.abs(q);
+    P.h1=-18*mx(0,q); P.k1=28*mx(0,q);
+    P.h2=18*mx(0,-q); P.k2=-28*mx(0,-q);
+  }
+  return P;
+}
+
+function clk(){return AC?AC.currentTime:performance.now()/1000}
+
+function dance(){
+  var T0=clk()+.12;
+  if(AC)music(T0);
+  (function f(){
+    var t=(clk()-T0)/BEAT;
+    if(t>=0)applyPose(dancePose(t));
+    if(t<18)raf=requestAnimationFrame(f);
+    else applyPose(dancePose(18));
+  })();
+}
+
+function stopAll(){
+  tms.forEach(clearTimeout);tms=[];
+  cancelAnimationFrame(raf);
+  cancelAnimationFrame(walkRaf);
+  if(mg){try{mg.gain.setTargetAtTime(0,AC.currentTime,.03)}catch(e){}mg=null}
+  ["arm-l","forearm-l","arm-r","forearm-r","leg-l","shin-l","leg-r","shin-r","upper-body","head-group","cowboy-body","cowboy-mover"].forEach(function(i){
+    var el=$(i);
+    if(el)el.removeAttribute("transform");
+  });
+}
+
+function celebrate(){
+  won=true;
+  rev=bad.length;
+  // Quickly complete any missing stages of the gallows and full cowboy figure
+  var iv=setInterval(function(){
+    if(rev<9){
+      rev++;
+      sfx("pop",rev);
+      render();
+    }
+    if(rev>=9){
+      clearInterval(iv);
+      // Release the noose and walk down the right stairs to dance!
+      tms.push(setTimeout(function(){
+        SV.classList.add("win");
+        sfx("slide");
+        walkDownStairs(dance);
+      },350));
+    }
+  },180);
+  tms.push(iv);
+}
+
+/* ---------- לוגיקת המשחק ---------- */
+function start(){
+  stopAll();
+  if(!deck.length)deck=shuffle(WORDS.slice());
+  cur=deck.pop();good=[];bad=[];over=false;won=false;rev=0;
+  $("hang-rig").classList.remove("swing");
+  SV.classList.remove("dead","win");
+  $("msg").textContent="";
+  $("emo").textContent=cur.emo;
+  $("cat").textContent="נושא: "+cur.cat;
+  var kb=$("kb");kb.innerHTML="";
+  LET.forEach(function(c){
+    var b=document.createElement("button");
+    b.textContent=c;
+    b.id="k"+c;
+    b.onclick=function(){guess(c)};
+    kb.appendChild(b);
+  });
+  render();
+}
+
+function render(){
+  var h="";
+  cur.w.split("").forEach(function(c){
+    if(c==="-"){h+='<div class="slot dash">-</div>';return}
+    var show=good.indexOf(norm(c))>-1||over;
+    h+='<div class="slot'+(over&&!won&&good.indexOf(norm(c))<0?" miss":"")+'">'+(show?c:"")+"</div>";
+  });
+  $("word").innerHTML=h;
+  $("wr").innerHTML=bad.length?"אותיות שנוחשו וחסרות במושג: "+bad.map(function(c){return"<b>"+c+"</b>"}).join(""):"";
+  var n=won?Math.max(bad.length,rev):bad.length;
+  for(var i=0;i<9;i++)$("p"+i).classList.toggle("on",i<n);
+  $("m").textContent=bad.length;
+  $("w").textContent=wins;
+  $("l").textContent=losses;
+}
+
+function guess(c){
+  if(over||good.indexOf(c)>-1||bad.indexOf(c)>-1)return;
+  ac();
+  var inWord=cur.w.split("").some(function(x){return norm(x)===c});
+  var k=$("k"+c);k.disabled=true;
+  if(inWord){
+    good.push(c);
+    k.className="ok";
+    sfx("good");
+  }else{
+    bad.push(c);
+    k.className="no";
+    sfx("bad");
+  }
+  var done=cur.w.split("").every(function(x){return x==="-"||good.indexOf(norm(x))>-1});
+  if(done){
+    over=true;
+    wins++;
+    $("msg").textContent="🎉 כל הכבוד! הקאובוי הושלם, ירד במדרגות ורוקד! 🎉";
+    document.querySelectorAll("#kb button").forEach(function(b){b.disabled=true});
+    celebrate();
+  }
+  else if(bad.length>=9){
+    over=true;
+    losses++;
+    $("msg").textContent="😵 הקאובוי נתלה... המושג: "+cur.w;
+    SV.classList.add("dead");
+    $("hang-rig").classList.add("swing");
+    document.querySelectorAll("#kb button").forEach(function(b){b.disabled=true});
+  }
+  render();
+}
+
+$("next").onclick=start;
+document.addEventListener("keydown",function(e){
+  var c=norm(e.key);
+  if(LET.indexOf(c)>-1)guess(c);
+});
+start();
+</script>
+</body>
+</html>
